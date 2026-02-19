@@ -1,36 +1,10 @@
-# Dependencies
-node_modules/
-__pycache__/
-*.pyc
-venv/
-env/
+# Virtual environment
 chatbot/
 
 
-# Environment variables
+# Python cache files
+__pycache__/
+*.pyc
+
+# Environment variables (useful if you add API keys later)
 .env
-.env.local
-.env.*.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Build/dist
-dist/
-build/
-*.egg-info/
-
-# Logs
-*.log
-logs/
-
-# Cache
-.cache/
-.pytest_cache/
