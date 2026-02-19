@@ -1,48 +1,28 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from langchain_ollama import OllamaLLM
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_community.document_loaders import PyPDFLoader
 
+app = FastAPI()
 
-loader = PyPDFLoader("data.pdf") 
-pages = loader.load_and_split()
-pdf_context = "\n".join([p.page_content for p in pages])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], 
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-template = """
-You are Sozuki. Use the following PDF information to answer the user's question.
-If the answer is not in the PDF, say "I can't find that in the document."
-
-PDF DATA:
-{pdf_data}
-
-CONVERSATION HISTORY:
-{context}
-
-QUESTION: {question}
-
-ANSWER:
-"""
-model = OllamaLLM(model="tinyllama")
-
+model = OllamaLLM(model="qwen2.5-coder:1.5b")
+template = "You are Sozuki, a helpful assistant.\nUser: {question}\nSozuki:"
 prompt = ChatPromptTemplate.from_template(template)
-
 chain = prompt | model
-def convertion():
-    chat_history = ""
-    print("Sozuki is ready! Ask anything about the PDF. Type 'exit' to quit.")
-    
-    while True:
-        question = input("You: ")
-        if question.lower() == "exit":
-            break
-        
-        result = chain.invoke({
-            "pdf_data": pdf_context, 
-            "context": chat_history, 
-            "question": question
-        })
-        
-        print(f"Sozuki: {result}")
-        chat_history += f"User: {question}\nSozuki: {result}\n"
 
-if __name__ == "__main__":
-    convertion()
+class ChatRequest(BaseModel):
+    question: str
+
+@app.post("/api/chat")
+async def chat_endpoint(req: ChatRequest):
+    result = chain.invoke({"context": "", "question": req.question})
+    return {"answer": result}
